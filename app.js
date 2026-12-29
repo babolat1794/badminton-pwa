@@ -1,6 +1,11 @@
-// =========================
-// 初期設定
-// =========================
+// ========================================
+// バドミントン ダブルス組み合わせアプリ
+// 固定ペア対応版
+// ========================================
+
+// ========================================
+// 1. 初期設定
+// ========================================
 
 let players = [];
 let courtCount = 1;
@@ -8,9 +13,10 @@ let roundNumber = 0;
 let history = [];
 let undoSnapshots = [];
 
-// =========================
-// 参加者データ作成
-// =========================
+
+// ========================================
+// 2. 参加者データ作成
+// ========================================
 
 function makePlayer(id) {
     return {
@@ -27,9 +33,10 @@ function makePlayer(id) {
     };
 }
 
-// =========================
-// 固定ペア選択欄
-// =========================
+
+// ========================================
+// 3. 固定ペア入力欄
+// ========================================
 
 const fixedSelectIds = [
     "fixed1a",
@@ -43,6 +50,11 @@ function refreshFixedPairOptions(reset = false) {
     fixedSelectIds.forEach(id => {
 
         const select = document.getElementById(id);
+
+        // 入力欄が存在しなくても
+        // アプリ全体を停止させない
+        if (!select) return;
+
         const previous = reset ? "" : select.value;
 
         select.innerHTML = "";
@@ -57,7 +69,7 @@ function refreshFixedPairOptions(reset = false) {
             const option = document.createElement("option");
 
             option.value = String(p.id);
-            option.textContent = `${p.id}番`;
+            option.textContent = p.id + "番";
 
             select.appendChild(option);
         });
@@ -71,9 +83,10 @@ function refreshFixedPairOptions(reset = false) {
     });
 }
 
-// =========================
-// 固定ペアの取得とチェック
-// =========================
+
+// ========================================
+// 4. 固定ペアの取得
+// ========================================
 
 function readFixedPairs() {
 
@@ -82,15 +95,24 @@ function readFixedPairs() {
 
     for (let i = 1; i <= 2; i++) {
 
-        const a = document.getElementById(`fixed${i}a`).value;
-        const b = document.getElementById(`fixed${i}b`).value;
+        const selectA =
+            document.getElementById("fixed" + i + "a");
+
+        const selectB =
+            document.getElementById("fixed" + i + "b");
+
+        if (!selectA || !selectB) continue;
+
+        const a = selectA.value;
+        const b = selectB.value;
 
         if (!a && !b) continue;
 
         if (!a || !b) {
 
             alert(
-                `固定ペア${i}組目は、2人とも指定するか、両方とも「指定なし」にしてください。`
+                "固定ペア" + i +
+                "組目は2人とも指定してください。"
             );
 
             return null;
@@ -102,7 +124,7 @@ function readFixedPairs() {
         if (x === y) {
 
             alert(
-                `固定ペア${i}組目に同じ参加者は指定できません。`
+                "同じ参加者を固定ペアに指定できません。"
             );
 
             return null;
@@ -111,7 +133,7 @@ function readFixedPairs() {
         if (used.has(x) || used.has(y)) {
 
             alert(
-                "同じ参加者を2組の固定ペアに重複登録することはできません。"
+                "同じ参加者を複数の固定ペアに指定できません。"
             );
 
             return null;
@@ -122,7 +144,7 @@ function readFixedPairs() {
             !players.some(p => p.id === y)
         ) {
 
-            alert("存在しない参加者が指定されています。");
+            alert("指定された参加者が存在しません。");
 
             return null;
         }
@@ -136,17 +158,18 @@ function readFixedPairs() {
     return pairs;
 }
 
-// =========================
-// 参加者生成
-// =========================
 
-document.getElementById("initBtn").onclick = setupPlayers;
+// ========================================
+// 5. 参加者生成
+// ========================================
 
 function setupPlayers() {
 
-    const count = Number(
-        document.getElementById("playerCount").value
-    );
+    const input = document.getElementById("playerCount");
+
+    if (!input) return;
+
+    const count = Number(input.value);
 
     if (
         !Number.isInteger(count) ||
@@ -154,7 +177,7 @@ function setupPlayers() {
         count > 25
     ) {
 
-        alert("参加人数は4～25人の整数で指定してください。");
+        alert("参加人数は4～25人で指定してください。");
 
         return;
     }
@@ -162,6 +185,7 @@ function setupPlayers() {
     players = [];
 
     for (let i = 1; i <= count; i++) {
+
         players.push(makePlayer(i));
     }
 
@@ -176,14 +200,19 @@ function setupPlayers() {
     renderPairHistory();
     renderHistory();
 
-    document.getElementById("roundInfo").innerHTML = "";
-    document.getElementById("courts").innerHTML = "";
-    document.getElementById("restArea").innerHTML = "";
+    const roundInfo = document.getElementById("roundInfo");
+    const courts = document.getElementById("courts");
+    const restArea = document.getElementById("restArea");
+
+    if (roundInfo) roundInfo.innerHTML = "";
+    if (courts) courts.innerHTML = "";
+    if (restArea) restArea.innerHTML = "";
 }
 
-// =========================
-// ステータス表示
-// =========================
+
+// ========================================
+// 6. ステータスボタンの色
+// ========================================
 
 function getButtonStyle(isActiveStatus) {
 
@@ -197,9 +226,17 @@ function getButtonStyle(isActiveStatus) {
     }
 }
 
+
+// ========================================
+// 7. 参加者ステータス表示
+// ========================================
+
 function renderPlayerStatusList() {
 
-    const div = document.getElementById("playerStatusList");
+    const div =
+        document.getElementById("playerStatusList");
+
+    if (!div) return;
 
     div.innerHTML = "";
 
@@ -209,32 +246,44 @@ function renderPlayerStatusList() {
 
         row.className = "player-status-item";
 
-        const activeStyle = getButtonStyle(
-            p.status === "active"
-        );
+        const activeStyle =
+            getButtonStyle(p.status === "active");
 
-        const restStyle = getButtonStyle(
-            p.status === "rest"
-        );
+        const restStyle =
+            getButtonStyle(p.status === "rest");
 
-        const leftStyle = getButtonStyle(
-            p.status === "left"
-        );
+        const leftStyle =
+            getButtonStyle(p.status === "left");
 
         row.innerHTML = `
-            ${p.id}番（登場 ${p.todayCount}回 / 休憩 ${p.restCount}回）
-            <button ${activeStyle} onclick="setStatus(${p.id}, 'active')">参加</button>
-            <button ${restStyle} onclick="setStatus(${p.id}, 'rest')">休憩</button>
-            <button ${leftStyle} onclick="setStatus(${p.id}, 'left')">帰宅</button>
+            ${p.id}番
+            （登場 ${p.todayCount}回 /
+            休憩 ${p.restCount}回）
+
+            <button ${activeStyle}
+                onclick="setStatus(${p.id}, 'active')">
+                参加
+            </button>
+
+            <button ${restStyle}
+                onclick="setStatus(${p.id}, 'rest')">
+                休憩
+            </button>
+
+            <button ${leftStyle}
+                onclick="setStatus(${p.id}, 'left')">
+                帰宅
+            </button>
         `;
 
         div.appendChild(row);
     });
 }
 
-// =========================
-// ステータス変更
-// =========================
+
+// ========================================
+// 8. ステータス変更
+// ========================================
 
 function setStatus(id, newStatus) {
 
@@ -248,12 +297,37 @@ function setStatus(id, newStatus) {
     renderPairHistory();
 }
 
-// =========================
-// 試合参加者の選択
-// 固定ペアは2人まとめて選択
-// =========================
 
-function chooseRoundPlayers(activePlayers, needed, fixedPairs) {
+// ========================================
+// 9. シャッフル
+// ========================================
+
+function shuffle(array) {
+
+    for (let i = array.length - 1; i > 0; i--) {
+
+        const j = Math.floor(
+            Math.random() * (i + 1)
+        );
+
+        [array[i], array[j]] =
+            [array[j], array[i]];
+    }
+
+    return array;
+}
+
+
+// ========================================
+// 10. 試合参加者の選択
+// 固定ペアは2人まとめて扱う
+// ========================================
+
+function chooseRoundPlayers(
+    activePlayers,
+    needed,
+    fixedPairs
+) {
 
     const activeMap = new Map(
         activePlayers.map(p => [p.id, p])
@@ -282,11 +356,13 @@ function chooseRoundPlayers(activePlayers, needed, fixedPairs) {
     activePlayers.forEach(p => {
 
         if (!reserved.has(p.id)) {
+
             units.push([p]);
         }
     });
 
-    // 必要人数を正確に満たす組み合わせを選択
+    // 必要人数を満たしながら
+    // 登場回数が少ない人を優先する
 
     const dp = Array(needed + 1).fill(null);
 
@@ -301,9 +377,14 @@ function chooseRoundPlayers(activePlayers, needed, fixedPairs) {
 
         const cost = unit.reduce((sum, p) => {
 
-            return sum +
-                p.todayCount * 100 +
-                (p.lastRestRound === roundNumber ? -20 : 0);
+            let value = p.todayCount * 100;
+
+            // 前回自動休憩した人を優先
+            if (p.lastRestRound === roundNumber) {
+                value -= 50;
+            }
+
+            return sum + value;
 
         }, 0) + Math.random() * 0.01;
 
@@ -348,172 +429,10 @@ function chooseRoundPlayers(activePlayers, needed, fixedPairs) {
     };
 }
 
-// =========================
-// 対戦カード生成
-// =========================
 
-document.getElementById("nextRoundBtn").onclick = generateMatches;
-
-function generateMatches() {
-
-    if (!players.length) {
-
-        alert("先に参加者を生成してください。");
-
-        return;
-    }
-
-    const fixedPairs = readFixedPairs();
-
-    if (fixedPairs === null) return;
-
-    const activePlayers = players.filter(
-        p => p.status === "active"
-    );
-
-    const newCourtCount =
-        activePlayers.length >= 12 ? 3 :
-        activePlayers.length >= 8 ? 2 : 1;
-
-    const needed = newCourtCount * 4;
-
-    if (activePlayers.length < needed) {
-
-        alert(
-            "参加者が不足しています（現在の参加ステータス人数が足りません）"
-        );
-
-        return;
-    }
-
-    const chosen = chooseRoundPlayers(
-        activePlayers,
-        needed,
-        fixedPairs
-    );
-
-    if (!chosen) {
-
-        alert(
-            "固定ペアの条件では必要人数を組めません。固定ペアを変更してください。"
-        );
-
-        return;
-    }
-
-    const playingIds = new Set(
-        chosen.playing.map(p => p.id)
-    );
-
-    const applicableFixedPairs = fixedPairs.filter(
-        ([a, b]) =>
-            playingIds.has(a) &&
-            playingIds.has(b)
-    );
-
-    const pairs = createOptimizedPairs(
-        chosen.playing,
-        applicableFixedPairs
-    );
-
-    if (
-        !pairs ||
-        pairs.length !== needed / 2
-    ) {
-
-        alert("組み合わせを作成できませんでした。");
-
-        return;
-    }
-
-    // やり直し用に変更前の状態を保存
-
-    undoSnapshots.push({
-
-        players: JSON.parse(
-            JSON.stringify(players)
-        ),
-
-        courtCount: courtCount,
-        roundNumber: roundNumber
-    });
-
-    roundNumber++;
-
-    courtCount = newCourtCount;
-
-    // 自動休憩の記録
-
-    chosen.resting.forEach(p => {
-
-        p.lastRestRound = roundNumber;
-        p.restCount++;
-    });
-
-    // 登場回数を更新
-
-    chosen.playing.forEach(p => {
-
-        p.todayCount++;
-    });
-
-    // ペア履歴更新
-
-    pairs.forEach(([p1, p2]) => {
-
-        p1.pairHistory[p2.id] =
-            (p1.pairHistory[p2.id] || 0) + 1;
-
-        p2.pairHistory[p1.id] =
-            (p2.pairHistory[p1.id] || 0) + 1;
-
-        p1.lastPair = p2.id;
-        p2.lastPair = p1.id;
-    });
-
-    // コート割り当て
-
-    const courts = assignOptimizedCourts(pairs);
-
-    // 対戦履歴更新
-
-    courts.forEach((c, courtIndex) => {
-
-        c.A.forEach(a => {
-
-            c.B.forEach(b => {
-
-                a.opponentHistory[b.id] =
-                    (a.opponentHistory[b.id] || 0) + 1;
-
-                b.opponentHistory[a.id] =
-                    (b.opponentHistory[a.id] || 0) + 1;
-
-                a.lastOpponent = b.id;
-                b.lastOpponent = a.id;
-            });
-
-            a.lastCourt = courtIndex + 1;
-        });
-
-        c.B.forEach(b => {
-
-            b.lastCourt = courtIndex + 1;
-        });
-    });
-
-    history.push(courts);
-
-    renderCurrentRound();
-    renderPlayerStatusList();
-    renderPairHistory();
-    renderHistory();
-}
-
-// =========================
-// ペア最適化ロジック
-// 固定ペアは必ず維持
-// =========================
+// ========================================
+// 11. ペア最適化
+// ========================================
 
 function createOptimizedPairs(
     playersForThisRound,
@@ -564,11 +483,7 @@ function createOptimizedPairs(
             const pairCount =
                 p1.pairHistory[p2.id] || 0;
 
-            if (pairCount === 0) {
-
-                score += 0;
-
-            } else if (pairCount === 1) {
+            if (pairCount === 1) {
 
                 score += 10;
 
@@ -576,11 +491,12 @@ function createOptimizedPairs(
 
                 score += 50;
 
-            } else {
+            } else if (pairCount >= 3) {
 
                 score += 200;
             }
 
+            // 連続ペアを避ける
             if (
                 p1.lastPair === p2.id ||
                 p2.lastPair === p1.id
@@ -600,9 +516,10 @@ function createOptimizedPairs(
     return bestPairs;
 }
 
-// =========================
-// コート最適化ロジック
-// =========================
+
+// ========================================
+// 12. コート最適化
+// ========================================
 
 function assignOptimizedCourts(pairs) {
 
@@ -614,7 +531,6 @@ function assignOptimizedCourts(pairs) {
         const shuffled = shuffle([...pairs]);
 
         const courts = [];
-
         let score = 0;
 
         for (let i = 0; i < courtCount; i++) {
@@ -624,16 +540,16 @@ function assignOptimizedCourts(pairs) {
 
             const courtNumber = i + 1;
 
+            // 同じコートの連続を避ける
             [...A, ...B].forEach(p => {
 
-                if (
-                    p.lastCourt === courtNumber
-                ) {
+                if (p.lastCourt === courtNumber) {
 
                     score += 20;
                 }
             });
 
+            // 同じ対戦相手を避ける
             A.forEach(a => {
 
                 B.forEach(b => {
@@ -667,19 +583,172 @@ function assignOptimizedCourts(pairs) {
     return bestCourts;
 }
 
-// =========================
-// 最新コート表示
-// =========================
+
+// ========================================
+// 13. 対戦カード生成
+// ========================================
+
+function generateMatches() {
+
+    if (players.length === 0) {
+
+        alert("先に参加者を生成してください。");
+
+        return;
+    }
+
+    const fixedPairs = readFixedPairs();
+
+    if (fixedPairs === null) return;
+
+    const activePlayers = players.filter(
+        p => p.status === "active"
+    );
+
+    const newCourtCount =
+        activePlayers.length >= 12 ? 3 :
+        activePlayers.length >= 8 ? 2 : 1;
+
+    const needed = newCourtCount * 4;
+
+    if (activePlayers.length < needed) {
+
+        alert("参加者が不足しています。");
+
+        return;
+    }
+
+    const chosen = chooseRoundPlayers(
+        activePlayers,
+        needed,
+        fixedPairs
+    );
+
+    if (!chosen) {
+
+        alert(
+            "固定ペアの条件では組み合わせを作れません。"
+        );
+
+        return;
+    }
+
+    const playingIds = new Set(
+        chosen.playing.map(p => p.id)
+    );
+
+    const applicableFixedPairs = fixedPairs.filter(
+        ([a, b]) =>
+            playingIds.has(a) &&
+            playingIds.has(b)
+    );
+
+    const pairs = createOptimizedPairs(
+        chosen.playing,
+        applicableFixedPairs
+    );
+
+    if (
+        !pairs ||
+        pairs.length !== needed / 2
+    ) {
+
+        alert("組み合わせを作成できませんでした。");
+
+        return;
+    }
+
+    // やり直し用の状態保存
+    undoSnapshots.push({
+
+        players: JSON.parse(
+            JSON.stringify(players)
+        ),
+
+        courtCount: courtCount,
+        roundNumber: roundNumber
+    });
+
+    roundNumber++;
+    courtCount = newCourtCount;
+
+    // 自動休憩
+    chosen.resting.forEach(p => {
+
+        p.lastRestRound = roundNumber;
+        p.restCount++;
+    });
+
+    // 登場回数
+    chosen.playing.forEach(p => {
+
+        p.todayCount++;
+    });
+
+    // ペア履歴
+    pairs.forEach(([p1, p2]) => {
+
+        p1.pairHistory[p2.id] =
+            (p1.pairHistory[p2.id] || 0) + 1;
+
+        p2.pairHistory[p1.id] =
+            (p2.pairHistory[p1.id] || 0) + 1;
+
+        p1.lastPair = p2.id;
+        p2.lastPair = p1.id;
+    });
+
+    const courts = assignOptimizedCourts(pairs);
+
+    // 対戦履歴
+    courts.forEach((c, courtIndex) => {
+
+        c.A.forEach(a => {
+
+            c.B.forEach(b => {
+
+                a.opponentHistory[b.id] =
+                    (a.opponentHistory[b.id] || 0) + 1;
+
+                b.opponentHistory[a.id] =
+                    (b.opponentHistory[a.id] || 0) + 1;
+
+                a.lastOpponent = b.id;
+                b.lastOpponent = a.id;
+            });
+
+            a.lastCourt = courtIndex + 1;
+        });
+
+        c.B.forEach(b => {
+
+            b.lastCourt = courtIndex + 1;
+        });
+    });
+
+    history.push(courts);
+
+    renderCurrentRound();
+    renderPlayerStatusList();
+    renderPairHistory();
+    renderHistory();
+}
+
+
+// ========================================
+// 14. 最新コート表示
+// ========================================
 
 function renderCurrentRound() {
 
     const info = document.getElementById("roundInfo");
-
     const div = document.getElementById("courts");
+
+    if (!info || !div) return;
 
     div.innerHTML = "";
 
-    if (!history.length) {
+    if (history.length === 0) {
 
         info.innerHTML = "";
 
@@ -708,13 +777,16 @@ function renderCurrentRound() {
     });
 }
 
-// =========================
-// ペア履歴表示
-// =========================
+
+// ========================================
+// 15. ペア履歴表示
+// ========================================
 
 function renderPairHistory() {
 
     const div = document.getElementById("pairHistory");
+
+    if (!div) return;
 
     div.innerHTML = "<h3>ペア履歴</h3>";
 
@@ -728,7 +800,7 @@ function renderPairHistory() {
             休憩 ${p.restCount}回<br>
         `;
 
-        html += `ペア：`;
+        html += "ペア：";
 
         const entries = Object.entries(
             p.pairHistory
@@ -736,7 +808,7 @@ function renderPairHistory() {
 
         if (entries.length === 0) {
 
-            html += `（まだペアなし）`;
+            html += "（まだペアなし）";
 
         } else {
 
@@ -746,19 +818,22 @@ function renderPairHistory() {
             ).join(", ");
         }
 
-        html += `</div>`;
+        html += "</div>";
 
         div.innerHTML += html;
     });
 }
 
-// =========================
-// 履歴表示
-// =========================
+
+// ========================================
+// 16. 対戦履歴表示
+// ========================================
 
 function renderHistory() {
 
     const div = document.getElementById("historyList");
+
+    if (!div) return;
 
     div.innerHTML = "";
 
@@ -787,17 +862,16 @@ function renderHistory() {
     });
 }
 
-// =========================
-// やり直し機能
-// =========================
 
-document.getElementById("undoBtn").onclick = undoLastRound;
+// ========================================
+// 17. やり直し機能
+// ========================================
 
 function undoLastRound() {
 
     if (
-        !history.length ||
-        !undoSnapshots.length
+        history.length === 0 ||
+        undoSnapshots.length === 0
     ) {
 
         alert("戻すラリーがありません");
@@ -822,39 +896,10 @@ function undoLastRound() {
     alert("1つ前のラリーに戻しました");
 }
 
-// =========================
-// シャッフル
-// =========================
 
-function shuffle(array) {
-
-    for (
-        let i = array.length - 1;
-        i > 0;
-        i--
-    ) {
-
-        const j = Math.floor(
-            Math.random() * (i + 1)
-        );
-
-        [
-            array[i],
-            array[j]
-        ] = [
-            array[j],
-            array[i]
-        ];
-    }
-
-    return array;
-}
-
-// =========================
-// １人追加機能
-// =========================
-
-document.getElementById("addOneBtn").onclick = addOnePlayer;
+// ========================================
+// 18. １人追加
+// ========================================
 
 function addOnePlayer() {
 
@@ -871,7 +916,11 @@ function addOnePlayer() {
 
     players.push(makePlayer(newId));
 
-    document.getElementById("playerCount").value = newId;
+    const input = document.getElementById("playerCount");
+
+    if (input) {
+        input.value = newId;
+    }
 
     refreshFixedPairOptions();
 
@@ -884,8 +933,66 @@ function addOnePlayer() {
     );
 }
 
-// =========================
-// 固定ペア入力欄の初期化
-// =========================
 
-refreshFixedPairOptions();
+// ========================================
+// 19. ボタンのイベント設定
+// ========================================
+
+function initializeApp() {
+
+    const initBtn = document.getElementById("initBtn");
+    const addOneBtn = document.getElementById("addOneBtn");
+    const nextRoundBtn = document.getElementById("nextRoundBtn");
+    const undoBtn = document.getElementById("undoBtn");
+
+    if (initBtn) {
+
+        initBtn.addEventListener(
+            "click",
+            setupPlayers
+        );
+    }
+
+    if (addOneBtn) {
+
+        addOneBtn.addEventListener(
+            "click",
+            addOnePlayer
+        );
+    }
+
+    if (nextRoundBtn) {
+
+        nextRoundBtn.addEventListener(
+            "click",
+            generateMatches
+        );
+    }
+
+    if (undoBtn) {
+
+        undoBtn.addEventListener(
+            "click",
+            undoLastRound
+        );
+    }
+
+    refreshFixedPairOptions();
+}
+
+
+// ========================================
+// 20. アプリ起動
+// ========================================
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeApp
+    );
+
+} else {
+
+    initializeApp();
+}
