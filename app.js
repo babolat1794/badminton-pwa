@@ -996,3 +996,46 @@ if (document.readyState === "loading") {
 
     initializeApp();
 }
+
+// ========================================
+// 固定ペア解消機能
+// ========================================
+
+function clearFixedPair(pairNumber) {
+
+    const selectA =
+        document.getElementById("fixed" + pairNumber + "a");
+
+    const selectB =
+        document.getElementById("fixed" + pairNumber + "b");
+
+    if (selectA) selectA.value = "";
+    if (selectB) selectB.value = "";
+}
+
+function initializeClearButtons() {
+
+    const clear1 = document.getElementById("clearFixed1");
+    const clear2 = document.getElementById("clearFixed2");
+
+    if (clear1) {
+        clear1.addEventListener("click", function() {
+            clearFixedPair(1);
+        });
+    }
+
+    if (clear2) {
+        clear2.addEventListener("click", function() {
+            clearFixedPair(2);
+        });
+    }
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeClearButtons
+    );
+} else {
+    initializeClearButtons();
+}
