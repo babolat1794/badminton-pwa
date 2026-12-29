@@ -2,7 +2,6 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>バドミントン組み合わせ</title>
 
   <!-- iPhoneでWebアプリとして開くための設定 -->
@@ -13,13 +12,16 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+
   <h1>バドミントン ダブルス組み合わせ</h1>
 
   <section id="controls">
     <h2>参加者設定</h2>
+
     <label>参加人数（最大25人）:
       <input type="number" id="playerCount" min="4" max="25" value="14">
     </label>
+
     <button id="initBtn">参加者を生成</button>
     <button id="addOneBtn">１人追加</button>
 
@@ -29,39 +31,35 @@
 
   <section id="round">
     <h2>対戦カード生成</h2>
+
     <button id="nextRoundBtn">次の組み合わせを作る</button>
     <button id="undoBtn">やり直し</button>
 
-    <div id="fixedPairControls" style="margin-top:12px;margin-bottom:12px;">
+    <div id="fixedPairControls" style="margin-top:10px;margin-bottom:10px;">
+
       <strong>ペア固定</strong>
 
-      <div style="margin-top:6px;">
-        <label>1組目：
-          <select id="fixed1a" aria-label="固定ペア1組目の1人目"></select>
-        </label>
+      <div>
+        1組目：
+        <select id="fixed1a"></select>
         と
-        <label>
-          <select id="fixed1b" aria-label="固定ペア1組目の2人目"></select>
-        </label>
+        <select id="fixed1b"></select>
       </div>
 
-      <div style="margin-top:6px;">
-        <label>2組目：
-          <select id="fixed2a" aria-label="固定ペア2組目の1人目"></select>
-        </label>
+      <div>
+        2組目：
+        <select id="fixed2a"></select>
         と
-        <label>
-          <select id="fixed2b" aria-label="固定ペア2組目の2人目"></select>
-        </label>
+        <select id="fixed2b"></select>
       </div>
 
-      <small>各組とも2人を選ぶと固定されます。「指定なし」で解除できます。</small>
     </div>
 
     <div id="roundInfo"></div>
     <div id="courts"></div>
     <div id="pairHistory"></div>
     <div id="restArea"></div>
+
   </section>
 
   <section id="history">
@@ -70,5 +68,6 @@
   </section>
 
   <script src="app.js"></script>
+
 </body>
 </html>
